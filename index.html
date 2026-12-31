@@ -6,8 +6,10 @@
   <meta name="theme-color" content="#d96b38" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Mon Année" />
-  <title>Mon Année en Couleurs</title>
+  <meta name="apple-mobile-web-app-title" content="Solstice" />
+  <title>Solstice</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="apple-touch-icon.png" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -130,7 +132,7 @@
   <header>
     <div class="header-inner">
       <div>
-        <h1>Mon Année en Couleurs</h1>
+        <h1>Solstice</h1>
         <div class="spectrum"></div>
       </div>
       <span class="badge" id="streakBadge">Série : 0j</span>
@@ -433,7 +435,7 @@
       const ics = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Mon Annee en Couleurs//FR",
+        "PRODID:-//Solstice//FR",
         "BEGIN:VEVENT",
         "UID:mon-annee-rappel@local",
         `DTSTART:20270101T${hh}${mm}00`,
@@ -465,7 +467,7 @@
       const blob = new Blob([JSON.stringify({ entries, settings }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "mon-annee-backup.json";
+      a.download = "solstice-backup.json";
       a.click();
     };
 
