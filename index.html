@@ -8,359 +8,211 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mon Année" />
   <title>Mon Année en Couleurs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f7efe6;
-      --surface: #fffaf4;
-      --surface-2: #f1e3d3;
-      --ink: #2b1d14;
-      --muted: #7a5f4d;
-      --accent: #d96b38;
-      --accent-dark: #b85324;
-      --border: #e5d2be;
-      --radius: 18px;
+      color-scheme: light;
+      --bg: #f7efe6; --surface: #fffaf4; --field: #f1e3d3; --empty: #eadbc9;
+      --ink: #2b1d14; --muted: #7a5f4d; --line: #e5d2be;
+      --accent: #d96b38; --accent-dark: #b85324; --accent-soft: #fde5d3;
       --shadow: 0 8px 24px rgba(74, 41, 18, 0.08);
+      --display: "Montserrat", system-ui, sans-serif;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      padding-bottom: calc(100px + env(safe-area-inset-bottom));
       background: radial-gradient(circle at top right, #fce8d5 0%, var(--bg) 55%);
       color: var(--ink);
-      min-height: 100dvh;
-      padding-bottom: 88px;
+      font: 700 16px/1.5 var(--display);
     }
+    button { font-family: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 3px; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
 
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(12px);
-      background: rgba(247, 239, 230, 0.88);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      position: sticky; top: 0; z-index: 20;
+      padding-top: env(safe-area-inset-top);
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
     }
+    .header-inner { max-width: 560px; margin: 0 auto; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    h1 { margin: 0; font: 700 1.05rem/1.2 var(--display); letter-spacing: -0.02em; }
+    .spectrum { width: 130px; height: 5px; margin-top: 8px; border-radius: 9px; background: linear-gradient(90deg, #efe2d5, #f4b182, #e27337, #a83819); }
+    .badge { padding: 7px 13px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
 
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 750;
-      letter-spacing: -0.02em;
+    main { max-width: 560px; margin: 0 auto; padding: 8px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 20px; box-shadow: var(--shadow); }
+    h2 { margin: 0 0 12px; font: 700 1.1rem var(--display); }
+
+    .hero {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
+      min-height: 160px; padding: 24px; border-radius: 28px;
+      background: var(--mood); color: var(--on-mood);
+      transition: background-color 0.25s, color 0.25s;
     }
+    .hero p { margin: 0; }
+    .hero-date { font-weight: 700; }
+    .hero-date::first-letter { text-transform: uppercase; }
+    .hero-word { font: 700 1.2rem/1.25 var(--display); }
+    .hero-score { font: 700 5rem/0.75 var(--display); letter-spacing: -0.05em; }
 
-    .badge {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--accent-dark);
-      background: #fde5d3;
-      padding: 5px 10px;
-      border-radius: 999px;
+    .date-row { display: flex; gap: 10px; align-items: center; }
+    input, textarea, select {
+      width: 100%; padding: 12px 14px;
+      border: 1px solid var(--line); border-radius: 14px;
+      background: var(--field); color: var(--ink); font: inherit;
     }
+    textarea { display: block; min-height: 104px; margin: 6px 0 14px; resize: vertical; }
 
-    main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 16px;
-      display: grid;
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1rem;
-    }
-
-    .reminder-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: linear-gradient(135deg, #ffe4cf, #f7c7a3);
-      border: 1px solid #e6a97d;
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-    .reminder-banner.show { display: flex; }
-
-    .date-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    input[type="date"],
-    input[type="time"],
-    textarea,
-    select {
-      width: 100%;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
-
-    textarea {
-      min-height: 92px;
-      resize: vertical;
-    }
-
-    .score-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
+    .score-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 8px; margin: 20px 0; }
     .score-btn {
-      border: 2px solid transparent;
-      border-radius: 14px;
-      padding: 12px 4px;
-      font-size: 1rem;
-      font-weight: 750;
-      color: #2b1d14;
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      justify-self: center; width: 100%; max-width: 60px; aspect-ratio: 1;
+      border: 0; border-radius: 50%; padding: 0;
+      font: 700 1.15rem var(--display);
+      transition: transform 0.15s, box-shadow 0.15s;
     }
+    .score-btn.selected { transform: scale(1.05); box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--ink); }
 
-    .score-btn:active { transform: scale(0.95); }
-    .score-btn.selected {
-      border-color: var(--ink);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(43, 29, 20, 0.18);
-    }
-
-    .btn-primary {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 14px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .btn-primary { width: 100%; padding: 15px; border: 0; border-radius: 999px; background: var(--accent); color: #ffffff; font-size: 1rem; font-weight: 700; }
     .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary { padding: 10px 16px; border: 0; border-radius: 999px; background: var(--field); color: var(--ink); font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 
-    .btn-secondary {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--ink);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      font-weight: 650;
-      cursor: pointer;
-    }
+    .reminder-banner { display: none; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; background: linear-gradient(135deg, #ffe4cf, #f7c7a3); border: 1px solid #e6a97d; font-weight: 700; }
+    .reminder-banner.show { display: flex; }
+    .reminder-banner .btn-secondary { background: var(--surface); }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); margin: 18px 0 22px; }
+    .stat + .stat { padding-left: 16px; border-left: 1px solid var(--line); }
+    .val { color: var(--accent-dark); font: 700 2rem/1.1 var(--display); }
+    .lbl { color: var(--muted); font-size: 0.8rem; }
 
-    .stat {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
+    .year-grid { display: grid; grid-template-columns: 20px repeat(12, minmax(0, 1fr)); gap: 3px; }
+    .year-grid span { align-self: center; text-align: center; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
+    .day-cell { height: 19px; padding: 0; border: 0; border-radius: 5px; background: var(--empty); }
+    .day-cell.today { box-shadow: inset 0 0 0 2px var(--ink); }
+    .day-cell.active { outline: 2px solid var(--ink); outline-offset: 1px; }
 
-    .stat .val {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--accent-dark);
+    .preview {
+      position: sticky; bottom: calc(82px + env(safe-area-inset-bottom));
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-top: 14px; padding: 12px 14px; border-radius: 16px;
+      background: var(--field); font-size: 0.9rem;
     }
-    .stat .lbl {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .preview span { min-width: 0; overflow-wrap: anywhere; }
+    .preview .btn-secondary { background: var(--surface); }
 
-    .year-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(14px, 1fr));
-      gap: 4px;
-    }
-
-    .day-cell {
-      aspect-ratio: 1;
-      border-radius: 4px;
-      background: #eadbc9;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-    }
-
-    .dist-row {
-      display: grid;
-      grid-template-columns: 28px 1fr 34px;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      margin-bottom: 6px;
-    }
-
-    .dist-bar-bg {
-      height: 10px;
-      background: var(--surface-2);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .dist-bar {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-    }
+    .dist-row { display: grid; grid-template-columns: 40px 1fr 28px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.82rem; font-weight: 700; }
+    .dist-bar-bg { height: 10px; overflow: hidden; border-radius: 999px; background: var(--field); }
+    .dist-bar { height: 100%; border-radius: 999px; }
 
     .nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255, 250, 244, 0.95);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      z-index: 30;
+      position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      width: min(420px, calc(100% - 24px));
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+      box-shadow: 0 16px 40px -16px rgba(74, 41, 18, 0.35);
     }
+    .nav button { padding: 11px 4px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+    .nav button.active { background: var(--accent-soft); color: var(--accent-dark); }
 
-    .nav button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 8px;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-
-    .nav button.active {
-      color: var(--accent-dark);
-      background: #fde5d3;
-    }
-
-    .hidden { display: none; }
-    .muted { color: var(--muted); font-size: 0.86rem; }
-    .row-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
   <header>
-    <h1>Mon Année en Couleurs</h1>
-    <span class="badge" id="streakBadge">Série : 0j</span>
+    <div class="header-inner">
+      <div>
+        <h1>Mon Année en Couleurs</h1>
+        <div class="spectrum"></div>
+      </div>
+      <span class="badge" id="streakBadge">Série : 0j</span>
+    </div>
   </header>
 
   <main>
     <div class="reminder-banner" id="reminderBanner">
-      <span>C'est l'heure de noter ta journée !</span>
+      <span>C’est l’heure de noter ta journée !</span>
       <button class="btn-secondary" id="dismissReminder">OK</button>
     </div>
 
     <!-- VUE 1 : AUJOURD'HUI -->
-    <section id="view-today" class="card">
-      <h2>Noter ma journée</h2>
-      <div class="date-row">
-        <input type="date" id="entryDate" />
-        <button class="btn-secondary" id="btnToday">Aujourd'hui</button>
+    <section id="view-today" class="view">
+      <div class="hero">
+        <div>
+          <p class="hero-date" id="heroDate"></p>
+          <p class="hero-word" id="heroWord" aria-live="polite"></p>
+        </div>
+        <span class="hero-score" id="heroScore"></span>
       </div>
 
-      <div class="score-grid" id="scoreGrid"></div>
-
-      <label class="muted" for="entryNote">Description (optionnel)</label>
-      <textarea id="entryNote" placeholder="Un moment marquant, ce que tu as cuisiné, une victoire..."></textarea>
-
-      <div class="row-actions">
+      <div class="card">
+        <div class="date-row">
+          <input type="date" id="entryDate" aria-label="Date" />
+          <button class="btn-secondary" id="btnToday">Aujourd’hui</button>
+        </div>
+        <div class="score-grid" id="scoreGrid"></div>
+        <label class="muted" for="entryNote">Description (optionnel)</label>
+        <textarea id="entryNote" placeholder="Un moment marquant, ce que tu as cuisiné, une victoire..."></textarea>
         <button class="btn-primary" id="saveEntry">Enregistrer et voir mon année</button>
       </div>
     </section>
 
     <!-- VUE 2 : MON ANNÉE -->
-    <section id="view-year" class="hidden">
+    <section id="view-year" class="view hidden">
       <div class="card">
         <div class="date-row" style="justify-content: space-between;">
-          <h2 style="margin:0;">Vue annuelle</h2>
-          <select id="yearSelect" style="width:auto;"></select>
+          <h2 style="margin: 0;">Vue annuelle</h2>
+          <select id="yearSelect" aria-label="Année" style="width: auto;"></select>
         </div>
-
         <div class="stats-grid">
-          <div class="stat">
-            <div class="val" id="statAvg">—</div>
-            <div class="lbl">Moyenne /10</div>
-          </div>
-          <div class="stat">
-            <div class="val" id="statCount">0</div>
-            <div class="lbl">Jours notés</div>
-          </div>
-          <div class="stat">
-            <div class="val" id="statBest">0</div>
-            <div class="lbl">Record série</div>
-          </div>
+          <div class="stat"><div class="val" id="statAvg">—</div><div class="lbl">Moyenne /10</div></div>
+          <div class="stat"><div class="val" id="statCount">0</div><div class="lbl">Jours notés</div></div>
+          <div class="stat"><div class="val" id="statBest">0</div><div class="lbl">Record série</div></div>
         </div>
-
         <div class="year-grid" id="yearGrid"></div>
-        <p class="muted" id="selectedDayPreview" style="margin-top:12px;">
-          Clique sur un jour pour voir ou modifier sa note.
-        </p>
+        <div class="preview" id="selectedDayPreview"></div>
       </div>
 
       <div class="card">
-        <h2>Répartition des notes (1 → 10)</h2>
+        <h2>Répartition des notes</h2>
         <div id="distribution"></div>
       </div>
     </section>
 
     <!-- VUE 3 : PARAMÈTRES -->
-    <section id="view-settings" class="card hidden">
-      <h2>Rappel & sauvegarde</h2>
-
-      <label class="muted" for="reminderTime">Heure du rappel quotidien</label>
-      <input type="time" id="reminderTime" value="21:00" style="margin:6px 0 12px;" />
-
-      <div class="row-actions">
-        <button class="btn-secondary" id="enableNotif">Activer notif navigateur</button>
-        <button class="btn-secondary" id="downloadIcs">Télécharger rappel (.ics)</button>
+    <section id="view-settings" class="view hidden">
+      <div class="card">
+        <h2>Rappel quotidien</h2>
+        <label class="muted" for="reminderTime">Heure du rappel</label>
+        <input type="time" id="reminderTime" value="21:00" style="margin: 6px 0;" />
+        <div class="row-actions">
+          <button class="btn-secondary" id="enableNotif">Activer notif navigateur</button>
+          <button class="btn-secondary" id="downloadIcs">Télécharger rappel (.ics)</button>
+        </div>
       </div>
 
-      <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
-
-      <h2>Sauvegarde JSON</h2>
-      <div class="row-actions">
-        <button class="btn-secondary" id="exportJson">Exporter</button>
-        <button class="btn-secondary" id="importJsonBtn">Importer</button>
-        <input type="file" id="importFile" accept="application/json" class="hidden" />
+      <div class="card">
+        <h2>Sauvegarde JSON</h2>
+        <div class="row-actions">
+          <button class="btn-secondary" id="exportJson">Exporter</button>
+          <button class="btn-secondary" id="importJsonBtn">Importer</button>
+          <input type="file" id="importFile" accept="application/json" class="hidden" />
+        </div>
       </div>
     </section>
   </main>
 
   <nav class="nav">
-    <button data-view="today" class="active">Aujourd'hui</button>
-    <button data-view="year">Mon Année</button>
+    <button data-view="today" class="active">Aujourd’hui</button>
+    <button data-view="year">Mon année</button>
     <button data-view="settings">Paramètres</button>
   </nav>
 
@@ -378,6 +230,8 @@
       10: "#a83819"
     };
 
+    const SCORE_WORDS = ["très dure", "difficile", "compliquée", "mitigée", "moyenne", "correcte", "bonne", "très bonne", "excellente", "exceptionnelle"];
+
     const STORAGE_KEY = "mon_annee_entries_v1";
     const SETTINGS_KEY = "mon_annee_settings_v1";
 
@@ -385,15 +239,32 @@
     let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{"reminderTime":"21:00"}');
     let selectedScore = 7;
 
-    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const $ = (id) => document.getElementById(id);
+    const textColor = (score) => (score >= 9 ? "#ffffff" : "#2b1d14");
+
+    // Date locale au format AAAA-MM-JJ (toISOString donne la date UTC)
+    const toISO = (d) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const todayStr = () => toISO(new Date());
+    const formatDate = (iso) =>
+      new Date(`${iso}T12:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
     function saveAll() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     }
 
+    function updateHero() {
+      const view = $("view-today");
+      view.style.setProperty("--mood", SCORE_COLORS[selectedScore]);
+      view.style.setProperty("--on-mood", textColor(selectedScore));
+      $("heroDate").textContent = formatDate($("entryDate").value || todayStr());
+      $("heroWord").textContent = `Journée ${SCORE_WORDS[selectedScore - 1]}`;
+      $("heroScore").textContent = selectedScore;
+    }
+
     function initScoreButtons() {
-      const grid = document.getElementById("scoreGrid");
+      const grid = $("scoreGrid");
       grid.innerHTML = "";
       for (let i = 1; i <= 10; i++) {
         const btn = document.createElement("button");
@@ -401,11 +272,13 @@
         btn.className = "score-btn" + (i === selectedScore ? " selected" : "");
         btn.textContent = i;
         btn.style.background = SCORE_COLORS[i];
+        btn.style.color = textColor(i);
         btn.onclick = () => {
           selectedScore = i;
           document.querySelectorAll(".score-btn").forEach((b, idx) => {
             b.classList.toggle("selected", idx + 1 === i);
           });
+          updateHero();
         };
         grid.appendChild(btn);
       }
@@ -413,30 +286,31 @@
 
     function loadDateForm(dateStr) {
       const data = entries[dateStr];
-      document.getElementById("entryDate").value = dateStr;
-      document.getElementById("entryNote").value = data?.note || "";
+      $("entryDate").value = dateStr;
+      $("entryNote").value = data?.note || "";
       selectedScore = data?.score || 7;
       initScoreButtons();
+      updateHero();
     }
 
     function switchView(name) {
-      ["today", "year", "settings"].forEach(v => {
-        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+      ["today", "year", "settings"].forEach((v) => {
+        $("view-" + v).classList.toggle("hidden", v !== name);
       });
-      document.querySelectorAll(".nav button").forEach(b => {
+      document.querySelectorAll(".nav button").forEach((b) => {
         b.classList.toggle("active", b.dataset.view === name);
       });
       if (name === "year") renderYearView();
+      window.scrollTo(0, 0);
     }
 
     function computeStreaks() {
       const keys = Object.keys(entries).sort();
       if (!keys.length) return { current: 0, best: 0 };
-      let best = 1, cur = 1;
+      let best = 1;
+      let cur = 1;
       for (let i = 1; i < keys.length; i++) {
-        const prev = new Date(keys[i - 1]);
-        const curr = new Date(keys[i]);
-        const diff = (curr - prev) / 86400000;
+        const diff = (new Date(keys[i]) - new Date(keys[i - 1])) / 86400000;
         if (Math.round(diff) === 1) {
           cur++;
           best = Math.max(best, cur);
@@ -444,98 +318,117 @@
           cur = 1;
         }
       }
-      const last = new Date(keys[keys.length - 1]);
-      const diffToday = (new Date(todayStr()) - last) / 86400000;
-      const current = diffToday <= 1 ? cur : 0;
-      return { current, best };
+      const diffToday = (new Date(todayStr()) - new Date(keys[keys.length - 1])) / 86400000;
+      return { current: diffToday <= 1 ? cur : 0, best };
+    }
+
+    function updateStreakBadge() {
+      $("streakBadge").textContent = `Série : ${computeStreaks().current}j`;
+    }
+
+    function showPreview(iso) {
+      const item = entries[iso];
+      const text = document.createElement("span");
+      const detail = item ? `${item.score}/10${item.note ? ` — ${item.note}` : ""}` : "pas encore noté";
+      text.textContent = `${formatDate(iso)} : ${detail}`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-secondary";
+      btn.textContent = item ? "Modifier" : "Noter";
+      btn.onclick = () => {
+        loadDateForm(iso);
+        switchView("today");
+      };
+      $("selectedDayPreview").replaceChildren(text, btn);
     }
 
     function renderYearView() {
-      const year = Number(document.getElementById("yearSelect").value || new Date().getFullYear());
-      const grid = document.getElementById("yearGrid");
-      grid.innerHTML = "";
+      const year = Number($("yearSelect").value || new Date().getFullYear());
+      const grid = $("yearGrid");
+      grid.innerHTML = "<span></span>" + [..."JFMAMJJASOND"].map((m) => `<span>${m}</span>`).join("");
+      const scores = [];
 
-      const start = new Date(year, 0, 1);
-      const end = new Date(year, 11, 31);
-      const yearEntries = [];
-
-      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-        const iso = d.toISOString().slice(0, 10);
-        const item = entries[iso];
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "day-cell";
-        btn.title = `${iso}${item ? ` — ${item.score}/10` : ""}`;
-        if (item) {
-          btn.style.background = SCORE_COLORS[item.score];
-          yearEntries.push(item.score);
+      // Une colonne par mois, une ligne par jour
+      for (let day = 1; day <= 31; day++) {
+        grid.insertAdjacentHTML("beforeend", `<span>${day}</span>`);
+        for (let month = 0; month < 12; month++) {
+          const date = new Date(year, month, day);
+          if (date.getMonth() !== month) {
+            grid.appendChild(document.createElement("span"));
+            continue;
+          }
+          const iso = toISO(date);
+          const item = entries[iso];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "day-cell" + (iso === todayStr() ? " today" : "");
+          btn.title = `${iso}${item ? ` — ${item.score}/10` : ""}`;
+          btn.setAttribute("aria-label", btn.title);
+          if (item) {
+            btn.style.background = SCORE_COLORS[item.score];
+            scores.push(item.score);
+          }
+          btn.onclick = () => {
+            grid.querySelector(".active")?.classList.remove("active");
+            btn.classList.add("active");
+            showPreview(iso);
+          };
+          grid.appendChild(btn);
         }
-        btn.onclick = () => {
-          document.getElementById("selectedDayPreview").innerHTML = item
-            ? `<strong>${iso}</strong> : <strong>${item.score}/10</strong>${item.note ? ` — ${item.note}` : ""} <button class="btn-secondary" style="margin-left:8px;padding:4px 10px;" onclick="editFromYear('${iso}')">Modifier</button>`
-            : `<strong>${iso}</strong> : pas encore noté. <button class="btn-secondary" style="margin-left:8px;padding:4px 10px;" onclick="editFromYear('${iso}')">Noter</button>`;
-        };
-        grid.appendChild(btn);
       }
 
-      const avg = yearEntries.length
-        ? (yearEntries.reduce((a, b) => a + b, 0) / yearEntries.length).toFixed(1)
+      $("selectedDayPreview").textContent = "Clique sur un jour pour voir ou modifier sa note.";
+      $("statAvg").textContent = scores.length
+        ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)
         : "—";
-      const streaks = computeStreaks();
+      $("statCount").textContent = scores.length;
+      $("statBest").textContent = computeStreaks().best;
+      updateStreakBadge();
 
-      document.getElementById("statAvg").textContent = avg;
-      document.getElementById("statCount").textContent = yearEntries.length;
-      document.getElementById("statBest").textContent = streaks.best;
-      document.getElementById("streakBadge").textContent = `Série : ${streaks.current}j`;
-
-      const dist = document.getElementById("distribution");
+      const dist = $("distribution");
       dist.innerHTML = "";
-      const maxCount = Math.max(1, ...Array.from({ length: 10 }, (_, i) => yearEntries.filter(s => s === i + 1).length));
+      const counts = Array.from({ length: 10 }, (_, i) => scores.filter((s) => s === i + 1).length);
+      const maxCount = Math.max(1, ...counts);
       for (let s = 10; s >= 1; s--) {
-        const c = yearEntries.filter(x => x === s).length;
-        const pct = (c / maxCount) * 100;
+        const count = counts[s - 1];
         const row = document.createElement("div");
         row.className = "dist-row";
-        row.innerHTML = `<span>${s}/10</span><div class="dist-bar-bg"><div class="dist-bar" style="width:${pct}%;background:${SCORE_COLORS[s]};"></div></div><span>${c}</span>`;
+        row.innerHTML = `<span>${s}/10</span><div class="dist-bar-bg"><div class="dist-bar" style="width:${(count / maxCount) * 100}%;background:${SCORE_COLORS[s]};"></div></div><span>${count}</span>`;
         dist.appendChild(row);
       }
     }
 
-    window.editFromYear = (iso) => {
-      loadDateForm(iso);
-      switchView("today");
-    };
-
-    document.getElementById("saveEntry").onclick = () => {
-      const date = document.getElementById("entryDate").value || todayStr();
-      const note = document.getElementById("entryNote").value.trim();
+    $("saveEntry").onclick = () => {
+      const date = $("entryDate").value || todayStr();
+      const note = $("entryNote").value.trim();
       entries[date] = { score: selectedScore, note };
       saveAll();
+      $("yearSelect").value = date.slice(0, 4);
       switchView("year");
     };
 
-    document.getElementById("btnToday").onclick = () => loadDateForm(todayStr());
-    document.getElementById("entryDate").onchange = (e) => loadDateForm(e.target.value);
+    $("btnToday").onclick = () => loadDateForm(todayStr());
+    $("entryDate").onchange = (e) => loadDateForm(e.target.value);
 
-    document.querySelectorAll(".nav button").forEach(btn => {
+    document.querySelectorAll(".nav button").forEach((btn) => {
       btn.onclick = () => switchView(btn.dataset.view);
     });
 
     // Rappel
-    const reminderTimeInput = document.getElementById("reminderTime");
+    const reminderTimeInput = $("reminderTime");
     reminderTimeInput.value = settings.reminderTime || "21:00";
     reminderTimeInput.onchange = () => {
       settings.reminderTime = reminderTimeInput.value;
       saveAll();
     };
 
-    document.getElementById("enableNotif").onclick = async () => {
+    $("enableNotif").onclick = async () => {
       if (!("Notification" in window)) return alert("Notifications non supportées ici.");
       const perm = await Notification.requestPermission();
       alert(perm === "granted" ? "Notifications activées !" : "Permission refusée.");
     };
 
-    document.getElementById("downloadIcs").onclick = () => {
+    $("downloadIcs").onclick = () => {
       const [hh, mm] = (settings.reminderTime || "21:00").split(":");
       const ics = [
         "BEGIN:VCALENDAR",
@@ -556,20 +449,19 @@
       a.click();
     };
 
-    document.getElementById("dismissReminder").onclick = () => {
-      document.getElementById("reminderBanner").classList.remove("show");
+    $("dismissReminder").onclick = () => {
+      $("reminderBanner").classList.remove("show");
     };
 
     setInterval(() => {
-      const now = new Date();
-      const hm = now.toTimeString().slice(0, 5);
+      const hm = new Date().toTimeString().slice(0, 5);
       if (hm === settings.reminderTime && !entries[todayStr()]) {
-        document.getElementById("reminderBanner").classList.add("show");
+        $("reminderBanner").classList.add("show");
       }
     }, 30000);
 
     // Export / Import
-    document.getElementById("exportJson").onclick = () => {
+    $("exportJson").onclick = () => {
       const blob = new Blob([JSON.stringify({ entries, settings }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -577,8 +469,8 @@
       a.click();
     };
 
-    document.getElementById("importJsonBtn").onclick = () => document.getElementById("importFile").click();
-    document.getElementById("importFile").onchange = (e) => {
+    $("importJsonBtn").onclick = () => $("importFile").click();
+    $("importFile").onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -588,6 +480,8 @@
           if (parsed.entries) entries = parsed.entries;
           if (parsed.settings) settings = parsed.settings;
           saveAll();
+          reminderTimeInput.value = settings.reminderTime || "21:00";
+          loadDateForm(todayStr());
           renderYearView();
           alert("Import terminé !");
         } catch {
@@ -598,7 +492,7 @@
     };
 
     // Init années
-    const yearSelect = document.getElementById("yearSelect");
+    const yearSelect = $("yearSelect");
     const currentYear = new Date().getFullYear();
     for (let y = currentYear - 1; y <= currentYear + 2; y++) {
       const opt = document.createElement("option");
@@ -610,7 +504,7 @@
     yearSelect.onchange = renderYearView;
 
     loadDateForm(todayStr());
-    renderYearView();
+    updateStreakBadge();
   </script>
 </body>
 </html>
