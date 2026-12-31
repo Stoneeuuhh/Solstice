@@ -118,11 +118,11 @@
       position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
       bottom: calc(14px + env(safe-area-inset-bottom));
       width: min(420px, calc(100% - 24px));
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px;
+      display: flex; justify-content: center; gap: 4px; padding: 6px;
       background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
       box-shadow: 0 16px 40px -16px rgba(74, 41, 18, 0.35);
     }
-    .nav button { padding: 11px 4px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+    .nav button { flex: 1; padding: 11px 4px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
     .nav button.active { background: var(--accent-soft); color: var(--accent-dark); }
 
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -213,7 +213,7 @@
   </main>
 
   <nav class="nav">
-    <button data-view="today" class="active">Aujourd’hui</button>
+    <button data-view="today" id="navToday">Aujourd’hui</button>
     <button data-view="year">Mon année</button>
     <button data-view="settings">Paramètres</button>
   </nav>
@@ -248,12 +248,21 @@
     const toISO = (d) =>
       `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const todayStr = () => toISO(new Date());
+    const isTodayValidated = () => Boolean(entries[todayStr()]);
     const formatDate = (iso) =>
       new Date(`${iso}T12:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
     function saveAll() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    function syncTodayTabVisibility() {
+      const validated = isTodayValidated();
+      $("navToday").classList.toggle("hidden", validated);
+      if (validated && !$("view-today").classList.contains("hidden")) {
+        switchView("year");
+      }
     }
 
     function updateHero() {
@@ -296,6 +305,9 @@
     }
 
     function switchView(name) {
+      if (name === "today" && isTodayValidated()) {
+        name = "year";
+      }
       ["today", "year", "settings"].forEach((v) => {
         $("view-" + v).classList.toggle("hidden", v !== name);
       });
@@ -339,7 +351,13 @@
       btn.textContent = item ? "Modifier" : "Noter";
       btn.onclick = () => {
         loadDateForm(iso);
-        switchView("today");
+        ["today", "year", "settings"].forEach((v) => {
+          $("view-" + v).classList.toggle("hidden", v !== "today");
+        });
+        document.querySelectorAll(".nav button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.view === "today");
+        });
+        window.scrollTo(0, 0);
       };
       $("selectedDayPreview").replaceChildren(text, btn);
     }
@@ -386,6 +404,7 @@
       $("statCount").textContent = scores.length;
       $("statBest").textContent = computeStreaks().best;
       updateStreakBadge();
+      syncTodayTabVisibility();
 
       const dist = $("distribution");
       dist.innerHTML = "";
@@ -405,6 +424,7 @@
       const note = $("entryNote").value.trim();
       entries[date] = { score: selectedScore, note };
       saveAll();
+      syncTodayTabVisibility();
       $("yearSelect").value = date.slice(0, 4);
       switchView("year");
     };
@@ -460,6 +480,7 @@
       if (hm === settings.reminderTime && !entries[todayStr()]) {
         $("reminderBanner").classList.add("show");
       }
+      syncTodayTabVisibility();
     }, 30000);
 
     // Export / Import
@@ -484,6 +505,7 @@
           saveAll();
           reminderTimeInput.value = settings.reminderTime || "21:00";
           loadDateForm(todayStr());
+          syncTodayTabVisibility();
           renderYearView();
           alert("Import terminé !");
         } catch {
@@ -506,7 +528,13 @@
     yearSelect.onchange = renderYearView;
 
     loadDateForm(todayStr());
+    syncTodayTabVisibility();
     updateStreakBadge();
+    if (isTodayValidated()) {
+      switchView("year");
+    } else {
+      $("navToday").classList.add("active");
+    }
   </script>
 </body>
 </html>
