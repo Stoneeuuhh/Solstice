@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#d96b38" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mon Année" />
+  <title>Mon Année en Couleurs</title>
+  <style>
+    :root {
+      --bg: #f7efe6;
+      --surface: #fffaf4;
+      --surface-2: #f1e3d3;
+      --ink: #2b1d14;
+      --muted: #7a5f4d;
+      --accent: #d96b38;
+      --accent-dark: #b85324;
+      --border: #e5d2be;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(74, 41, 18, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #fce8d5 0%, var(--bg) 55%);
+      color: var(--ink);
+      min-height: 100dvh;
+      padding-bottom: 88px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(247, 239, 230, 0.88);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: #fde5d3;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .reminder-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, #ffe4cf, #f7c7a3);
+      border: 1px solid #e6a97d;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .reminder-banner.show { display: flex; }
+
+    .date-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    input[type="date"],
+    input[type="time"],
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .score-btn {
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 12px 4px;
+      font-size: 1rem;
+      font-weight: 750;
+      color: #2b1d14;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .score-btn:active { transform: scale(0.95); }
+    .score-btn.selected {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(43, 29, 20, 0.18);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat .val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+    .stat .lbl {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(14px, 1fr));
+      gap: 4px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: #eadbc9;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .dist-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 34px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+    }
+
+    .dist-bar-bg {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .dist-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 250, 244, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav button.active {
+      color: var(--accent-dark);
+      background: #fde5d3;
+    }
+
+    .hidden { display: none; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .row-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mon Année en Couleurs</h1>
+    <span class="badge" id="streakBadge">Série : 0j</span>
+  </header>
+
+  <main>
+    <div class="reminder-banner" id="reminderBanner">
+      <span>C'est l'heure de noter ta journée !</span>
+      <button class="btn-secondary" id="dismissReminder">OK</button>
+    </div>
+
+    <!-- VUE 1 : AUJOURD'HUI -->
+    <section id="view-today" class="card">
+      <h2>Noter ma journée</h2>
+      <div class="date-row">
+        <input type="date" id="entryDate" />
+        <button class="btn-secondary" id="btnToday">Aujourd'hui</button>
+      </div>
+
+      <div class="score-grid" id="scoreGrid"></div>
+
+      <label class="muted" for="entryNote">Description (optionnel)</label>
+      <textarea id="entryNote" placeholder="Un moment marquant, ce que tu as cuisiné, une victoire..."></textarea>
+
+      <div class="row-actions">
+        <button class="btn-primary" id="saveEntry">Enregistrer et voir mon année</button>
+      </div>
+    </section>
+
+    <!-- VUE 2 : MON ANNÉE -->
+    <section id="view-year" class="hidden">
+      <div class="card">
+        <div class="date-row" style="justify-content: space-between;">
+          <h2 style="margin:0;">Vue annuelle</h2>
+          <select id="yearSelect" style="width:auto;"></select>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="val" id="statAvg">—</div>
+            <div class="lbl">Moyenne /10</div>
+          </div>
+          <div class="stat">
+            <div class="val" id="statCount">0</div>
+            <div class="lbl">Jours notés</div>
+          </div>
+          <div class="stat">
+            <div class="val" id="statBest">0</div>
+            <div class="lbl">Record série</div>
+          </div>
+        </div>
+
+        <div class="year-grid" id="yearGrid"></div>
+        <p class="muted" id="selectedDayPreview" style="margin-top:12px;">
+          Clique sur un jour pour voir ou modifier sa note.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Répartition des notes (1 → 10)</h2>
+        <div id="distribution"></div>
+      </div>
+    </section>
+
+    <!-- VUE 3 : PARAMÈTRES -->
+    <section id="view-settings" class="card hidden">
+      <h2>Rappel & sauvegarde</h2>
+
+      <label class="muted" for="reminderTime">Heure du rappel quotidien</label>
+      <input type="time" id="reminderTime" value="21:00" style="margin:6px 0 12px;" />
+
+      <div class="row-actions">
+        <button class="btn-secondary" id="enableNotif">Activer notif navigateur</button>
+        <button class="btn-secondary" id="downloadIcs">Télécharger rappel (.ics)</button>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+
+      <h2>Sauvegarde JSON</h2>
+      <div class="row-actions">
+        <button class="btn-secondary" id="exportJson">Exporter</button>
+        <button class="btn-secondary" id="importJsonBtn">Importer</button>
+        <input type="file" id="importFile" accept="application/json" class="hidden" />
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <button data-view="today" class="active">Aujourd'hui</button>
+    <button data-view="year">Mon Année</button>
+    <button data-view="settings">Paramètres</button>
+  </nav>
+
+  <script>
+    const SCORE_COLORS = {
+      1: "#efe2d5",
+      2: "#f5d4bc",
+      3: "#f7c49f",
+      4: "#f4b182",
+      5: "#ef9b63",
+      6: "#ea8648",
+      7: "#e27337",
+      8: "#d9612b",
+      9: "#c74e22",
+      10: "#a83819"
+    };
+
+    const STORAGE_KEY = "mon_annee_entries_v1";
+    const SETTINGS_KEY = "mon_annee_settings_v1";
+
+    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{"reminderTime":"21:00"}');
+    let selectedScore = 7;
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    function saveAll() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    function initScoreButtons() {
+      const grid = document.getElementById("scoreGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 10; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "score-btn" + (i === selectedScore ? " selected" : "");
+        btn.textContent = i;
+        btn.style.background = SCORE_COLORS[i];
+        btn.onclick = () => {
+          selectedScore = i;
+          document.querySelectorAll(".score-btn").forEach((b, idx) => {
+            b.classList.toggle("selected", idx + 1 === i);
+          });
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    function loadDateForm(dateStr) {
+      const data = entries[dateStr];
+      document.getElementById("entryDate").value = dateStr;
+      document.getElementById("entryNote").value = data?.note || "";
+      selectedScore = data?.score || 7;
+      initScoreButtons();
+    }
+
+    function switchView(name) {
+      ["today", "year", "settings"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+      });
+      document.querySelectorAll(".nav button").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === name);
+      });
+      if (name === "year") renderYearView();
+    }
+
+    function computeStreaks() {
+      const keys = Object.keys(entries).sort();
+      if (!keys.length) return { current: 0, best: 0 };
+      let best = 1, cur = 1;
+      for (let i = 1; i < keys.length; i++) {
+        const prev = new Date(keys[i - 1]);
+        const curr = new Date(keys[i]);
+        const diff = (curr - prev) / 86400000;
+        if (Math.round(diff) === 1) {
+          cur++;
+          best = Math.max(best, cur);
+        } else {
+          cur = 1;
+        }
+      }
+      const last = new Date(keys[keys.length - 1]);
+      const diffToday = (new Date(todayStr()) - last) / 86400000;
+      const current = diffToday <= 1 ? cur : 0;
+      return { current, best };
+    }
+
+    function renderYearView() {
+      const year = Number(document.getElementById("yearSelect").value || new Date().getFullYear());
+      const grid = document.getElementById("yearGrid");
+      grid.innerHTML = "";
+
+      const start = new Date(year, 0, 1);
+      const end = new Date(year, 11, 31);
+      const yearEntries = [];
+
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const iso = d.toISOString().slice(0, 10);
+        const item = entries[iso];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-cell";
+        btn.title = `${iso}${item ? ` — ${item.score}/10` : ""}`;
+        if (item) {
+          btn.style.background = SCORE_COLORS[item.score];
+          yearEntries.push(item.score);
+        }
+        btn.onclick = () => {
+          document.getElementById("selectedDayPreview").innerHTML = item
+            ? `<strong>${iso}</strong> : <strong>${item.score}/10</strong>${item.note ? ` — ${item.note}` : ""} <button class="btn-secondary" style="margin-left:8px;padding:4px 10px;" onclick="editFromYear('${iso}')">Modifier</button>`
+            : `<strong>${iso}</strong> : pas encore noté. <button class="btn-secondary" style="margin-left:8px;padding:4px 10px;" onclick="editFromYear('${iso}')">Noter</button>`;
+        };
+        grid.appendChild(btn);
+      }
+
+      const avg = yearEntries.length
+        ? (yearEntries.reduce((a, b) => a + b, 0) / yearEntries.length).toFixed(1)
+        : "—";
+      const streaks = computeStreaks();
+
+      document.getElementById("statAvg").textContent = avg;
+      document.getElementById("statCount").textContent = yearEntries.length;
+      document.getElementById("statBest").textContent = streaks.best;
+      document.getElementById("streakBadge").textContent = `Série : ${streaks.current}j`;
+
+      const dist = document.getElementById("distribution");
+      dist.innerHTML = "";
+      const maxCount = Math.max(1, ...Array.from({ length: 10 }, (_, i) => yearEntries.filter(s => s === i + 1).length));
+      for (let s = 10; s >= 1; s--) {
+        const c = yearEntries.filter(x => x === s).length;
+        const pct = (c / maxCount) * 100;
+        const row = document.createElement("div");
+        row.className = "dist-row";
+        row.innerHTML = `<span>${s}/10</span><div class="dist-bar-bg"><div class="dist-bar" style="width:${pct}%;background:${SCORE_COLORS[s]};"></div></div><span>${c}</span>`;
+        dist.appendChild(row);
+      }
+    }
+
+    window.editFromYear = (iso) => {
+      loadDateForm(iso);
+      switchView("today");
+    };
+
+    document.getElementById("saveEntry").onclick = () => {
+      const date = document.getElementById("entryDate").value || todayStr();
+      const note = document.getElementById("entryNote").value.trim();
+      entries[date] = { score: selectedScore, note };
+      saveAll();
+      switchView("year");
+    };
+
+    document.getElementById("btnToday").onclick = () => loadDateForm(todayStr());
+    document.getElementById("entryDate").onchange = (e) => loadDateForm(e.target.value);
+
+    document.querySelectorAll(".nav button").forEach(btn => {
+      btn.onclick = () => switchView(btn.dataset.view);
+    });
+
+    // Rappel
+    const reminderTimeInput = document.getElementById("reminderTime");
+    reminderTimeInput.value = settings.reminderTime || "21:00";
+    reminderTimeInput.onchange = () => {
+      settings.reminderTime = reminderTimeInput.value;
+      saveAll();
+    };
+
+    document.getElementById("enableNotif").onclick = async () => {
+      if (!("Notification" in window)) return alert("Notifications non supportées ici.");
+      const perm = await Notification.requestPermission();
+      alert(perm === "granted" ? "Notifications activées !" : "Permission refusée.");
+    };
+
+    document.getElementById("downloadIcs").onclick = () => {
+      const [hh, mm] = (settings.reminderTime || "21:00").split(":");
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Mon Annee en Couleurs//FR",
+        "BEGIN:VEVENT",
+        "UID:mon-annee-rappel@local",
+        `DTSTART:20270101T${hh}${mm}00`,
+        "RRULE:FREQ=DAILY",
+        "SUMMARY:Noter ma journée (1 à 10)",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "rappel-journee.ics";
+      a.click();
+    };
+
+    document.getElementById("dismissReminder").onclick = () => {
+      document.getElementById("reminderBanner").classList.remove("show");
+    };
+
+    setInterval(() => {
+      const now = new Date();
+      const hm = now.toTimeString().slice(0, 5);
+      if (hm === settings.reminderTime && !entries[todayStr()]) {
+        document.getElementById("reminderBanner").classList.add("show");
+      }
+    }, 30000);
+
+    // Export / Import
+    document.getElementById("exportJson").onclick = () => {
+      const blob = new Blob([JSON.stringify({ entries, settings }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mon-annee-backup.json";
+      a.click();
+    };
+
+    document.getElementById("importJsonBtn").onclick = () => document.getElementById("importFile").click();
+    document.getElementById("importFile").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.entries) entries = parsed.entries;
+          if (parsed.settings) settings = parsed.settings;
+          saveAll();
+          renderYearView();
+          alert("Import terminé !");
+        } catch {
+          alert("Fichier JSON invalide.");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // Init années
+    const yearSelect = document.getElementById("yearSelect");
+    const currentYear = new Date().getFullYear();
+    for (let y = currentYear - 1; y <= currentYear + 2; y++) {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      if (y === currentYear) opt.selected = true;
+      yearSelect.appendChild(opt);
+    }
+    yearSelect.onchange = renderYearView;
+
+    loadDateForm(todayStr());
+    renderYearView();
+  </script>
+</body>
+</html>
