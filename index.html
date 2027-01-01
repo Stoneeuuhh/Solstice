@@ -276,13 +276,17 @@
       return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
     }
 
+    function isUnlockTimeReached() {
+      const now = new Date();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      return nowMinutes >= timeToMinutes(settings.unlockTime);
+    }
+
     function isDateLocked(dateStr) {
       const today = todayStr();
       if (dateStr > today) return true;
       if (dateStr < today) return false;
-      const now = new Date();
-      const nowMinutes = now.getHours() * 60 + now.getMinutes();
-      return nowMinutes < timeToMinutes(settings.unlockTime);
+      return !isUnlockTimeReached();
     }
 
     function syncLockState() {
@@ -316,9 +320,9 @@
     }
 
     function syncTodayTabVisibility() {
-      const validated = isTodayValidated();
-      $("navToday").classList.toggle("hidden", validated);
-      if (validated && !$("view-today").classList.contains("hidden")) {
+      const hideTodayTab = isTodayValidated() || !isUnlockTimeReached();
+      $("navToday").classList.toggle("hidden", hideTodayTab);
+      if (hideTodayTab && !$("view-today").classList.contains("hidden")) {
         switchView("year");
       }
     }
@@ -364,7 +368,7 @@
     }
 
     function switchView(name) {
-      if (name === "today" && isTodayValidated()) {
+      if (name === "today" && (isTodayValidated() || !isUnlockTimeReached())) {
         name = "year";
       }
       ["today", "year", "settings"].forEach((v) => {
@@ -410,6 +414,10 @@
       btn.className = "btn-secondary";
       btn.textContent = item ? "Modifier" : "Noter";
       btn.onclick = () => {
+        if (iso === todayStr() && !isUnlockTimeReached()) {
+          syncTodayTabVisibility();
+          return;
+        }
         loadDateForm(iso);
         ["today", "year", "settings"].forEach((v) => {
           $("view-" + v).classList.toggle("hidden", v !== "today");
@@ -417,6 +425,7 @@
         document.querySelectorAll(".nav button").forEach((b) => {
           b.classList.toggle("active", b.dataset.view === "today");
         });
+        syncLockState();
         window.scrollTo(0, 0);
       };
       $("selectedDayPreview").replaceChildren(text, btn);
@@ -514,6 +523,7 @@
       settings.unlockTime = unlockTimeInput.value || "20:00";
       saveAll();
       syncLockState();
+      syncTodayTabVisibility();
     };
 
     $("enableNotif").onclick = async () => {
@@ -604,7 +614,7 @@
     loadDateForm(todayStr());
     syncTodayTabVisibility();
     updateStreakBadge();
-    if (isTodayValidated()) {
+    if (isTodayValidated() || !isUnlockTimeReached()) {
       switchView("year");
     } else {
       $("navToday").classList.add("active");
