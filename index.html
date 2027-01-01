@@ -31,6 +31,7 @@
       font: 700 16px/1.5 var(--display);
     }
     button { font-family: inherit; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     :focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 3px; }
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 0.88rem; }
@@ -72,6 +73,16 @@
     }
     textarea { display: block; min-height: 104px; margin: 6px 0 14px; resize: vertical; }
 
+    .lock-notice {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid #e6a97d;
+      color: var(--accent-dark);
+      font-size: 0.88rem;
+    }
+
     .score-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 8px; margin: 20px 0; }
     .score-btn {
       justify-self: center; width: 100%; max-width: 60px; aspect-ratio: 1;
@@ -82,7 +93,7 @@
     .score-btn.selected { transform: scale(1.05); box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--ink); }
 
     .btn-primary { width: 100%; padding: 15px; border: 0; border-radius: 999px; background: var(--accent); color: #ffffff; font-size: 1rem; font-weight: 700; }
-    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
     .btn-secondary { padding: 10px 16px; border: 0; border-radius: 999px; background: var(--field); color: var(--ink); font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
     .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 
@@ -163,6 +174,7 @@
         <div class="score-grid" id="scoreGrid"></div>
         <label class="muted" for="entryNote">Description (optionnel)</label>
         <textarea id="entryNote" placeholder="Un moment marquant, ce que tu as cuisiné, une victoire..."></textarea>
+        <p class="lock-notice hidden" id="lockNotice"></p>
         <button class="btn-primary" id="saveEntry">Enregistrer et voir mon année</button>
       </div>
     </section>
@@ -202,6 +214,12 @@
       </div>
 
       <div class="card">
+        <h2>Fenêtre de notation</h2>
+        <label class="muted" for="unlockTime">Heure d’ouverture de la note (indépendante du rappel)</label>
+        <input type="time" id="unlockTime" value="20:00" style="margin: 6px 0;" />
+      </div>
+
+      <div class="card">
         <h2>Sauvegarde JSON</h2>
         <div class="row-actions">
           <button class="btn-secondary" id="exportJson">Exporter</button>
@@ -238,7 +256,8 @@
     const SETTINGS_KEY = "mon_annee_settings_v1";
 
     let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{"reminderTime":"21:00"}');
+    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{"reminderTime":"21:00","unlockTime":"20:00"}');
+    if (!settings.unlockTime) settings.unlockTime = "20:00";
     let selectedScore = 7;
 
     const $ = (id) => document.getElementById(id);
@@ -251,6 +270,45 @@
     const isTodayValidated = () => Boolean(entries[todayStr()]);
     const formatDate = (iso) =>
       new Date(`${iso}T12:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+
+    function timeToMinutes(hhmm) {
+      const [h, m] = (hhmm || "00:00").split(":").map(Number);
+      return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+    }
+
+    function isDateLocked(dateStr) {
+      const today = todayStr();
+      if (dateStr > today) return true;
+      if (dateStr < today) return false;
+      const now = new Date();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      return nowMinutes < timeToMinutes(settings.unlockTime);
+    }
+
+    function syncLockState() {
+      const date = $("entryDate").value || todayStr();
+      const locked = isDateLocked(date);
+      const notice = $("lockNotice");
+      const saveBtn = $("saveEntry");
+      const noteInput = $("entryNote");
+      const scoreButtons = document.querySelectorAll(".score-btn");
+
+      scoreButtons.forEach((btn) => { btn.disabled = locked; });
+      noteInput.disabled = locked;
+      saveBtn.disabled = locked;
+
+      if (locked) {
+        if (date > todayStr()) {
+          notice.textContent = "Impossible de noter une journée future.";
+        } else {
+          notice.textContent = `La note de la journée est verrouillée jusqu’à ${settings.unlockTime || "20:00"}.`;
+        }
+        notice.classList.remove("hidden");
+      } else {
+        notice.textContent = "";
+        notice.classList.add("hidden");
+      }
+    }
 
     function saveAll() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
@@ -293,6 +351,7 @@
         };
         grid.appendChild(btn);
       }
+      syncLockState();
     }
 
     function loadDateForm(dateStr) {
@@ -314,6 +373,7 @@
       document.querySelectorAll(".nav button").forEach((b) => {
         b.classList.toggle("active", b.dataset.view === name);
       });
+      if (name === "today") syncLockState();
       if (name === "year") renderYearView();
       window.scrollTo(0, 0);
     }
@@ -421,6 +481,10 @@
 
     $("saveEntry").onclick = () => {
       const date = $("entryDate").value || todayStr();
+      if (isDateLocked(date)) {
+        syncLockState();
+        return;
+      }
       const note = $("entryNote").value.trim();
       entries[date] = { score: selectedScore, note };
       saveAll();
@@ -436,12 +500,20 @@
       btn.onclick = () => switchView(btn.dataset.view);
     });
 
-    // Rappel
+    // Rappel & fenêtre de notation
     const reminderTimeInput = $("reminderTime");
     reminderTimeInput.value = settings.reminderTime || "21:00";
     reminderTimeInput.onchange = () => {
-      settings.reminderTime = reminderTimeInput.value;
+      settings.reminderTime = reminderTimeInput.value || "21:00";
       saveAll();
+    };
+
+    const unlockTimeInput = $("unlockTime");
+    unlockTimeInput.value = settings.unlockTime || "20:00";
+    unlockTimeInput.onchange = () => {
+      settings.unlockTime = unlockTimeInput.value || "20:00";
+      saveAll();
+      syncLockState();
     };
 
     $("enableNotif").onclick = async () => {
@@ -480,6 +552,7 @@
       if (hm === settings.reminderTime && !entries[todayStr()]) {
         $("reminderBanner").classList.add("show");
       }
+      syncLockState();
       syncTodayTabVisibility();
     }, 30000);
 
@@ -501,9 +574,10 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (parsed.entries) entries = parsed.entries;
-          if (parsed.settings) settings = parsed.settings;
+          if (parsed.settings) settings = { reminderTime: "21:00", unlockTime: "20:00", ...parsed.settings };
           saveAll();
           reminderTimeInput.value = settings.reminderTime || "21:00";
+          unlockTimeInput.value = settings.unlockTime || "20:00";
           loadDateForm(todayStr());
           syncTodayTabVisibility();
           renderYearView();
